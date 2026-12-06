@@ -43,4 +43,51 @@ jobs:
           test -s "$app/Assets.car"
           test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphonesimulator
           file "$app/Come_Talk"
+          test ! -e "$app/GoogleService-Info.plist"
+          echo "APP=$app" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent "$app" ComeTalk-OriginalBuild.zip
           echo "Built Come_Talk.app for iOS Simulator at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OriginalBuild-NoFirebaseConfig
+          path: ComeTalk-OriginalBuild.zip
+          compression-level: 0
+          retention-days: 7
+
+      - name: Build separate offline UI preview
+        run: |
+          bash .github/simulator/prepare.sh
+          set -o pipefail
+          xcodebuild -project Come_Talk.xcodeproj \
+            -scheme Come_Talk -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            -quiet build 2>&1 | tee "$RUNNER_TEMP/preview.log"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep "$APP"
+          test ! -e "$APP/GoogleService-Info.plist"
+          ditto -c -k --keepParent "$APP" ComeTalk-Preview.zip
+          unzip -tq ComeTalk-Preview.zip
+          shasum -a 256 ComeTalk-Preview.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Offline-Preview
+          path: ComeTalk-Preview.zip
+          compression-level: 0
+          retention-days: 7
+
+      - name: Launch on iPhone Simulator and capture screens
+        timeout-minutes: 10
+        run: bash .github/simulator/capture.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iPhone-Screenshots
+          path: captures/*.png
+          if-no-files-found: warn
+          retention-days: 7
