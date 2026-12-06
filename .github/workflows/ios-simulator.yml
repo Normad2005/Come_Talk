@@ -1,0 +1,46 @@
+name: iOS Simulator build
+
+on:
+  push:
+    branches: [codex/ui-build-test]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-ui-build-test
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Show build environment
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+
+      - name: Build Come_Talk for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project Come_Talk.xcodeproj \
+            -scheme Come_Talk -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            -quiet build 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Verify simulator app
+        run: |
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Come_Talk.app"
+          test -x "$app/Come_Talk"
+          test -s "$app/Assets.car"
+          test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphonesimulator
+          file "$app/Come_Talk"
+          echo "Built Come_Talk.app for iOS Simulator at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
