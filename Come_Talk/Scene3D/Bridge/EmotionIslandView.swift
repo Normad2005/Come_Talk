@@ -81,21 +81,10 @@ struct EmotionIslandView: View {
     /// 2D 橢圓投影 — 強化懸浮感（與 3D 場景陰影互補）
     private var islandFloatingShadow: some View {
         Ellipse()
-            .fill(
-                RadialGradient(
-                    colors: [
-                        Color.black.opacity(0.26),
-                        Color.black.opacity(0.08),
-                        Color.clear
-                    ],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: 72
-                )
-            )
-            .frame(width: 148, height: 34)
-            .blur(radius: 2)
-            .offset(y: -18)
+            .fill(Color(light: 0x554582, dark: 0x121029).opacity(0.17))
+            .frame(width: 114, height: 14)
+            .blur(radius: 7)
+            .offset(y: -26)
             .allowsHitTesting(false)
     }
 }

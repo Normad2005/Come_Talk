@@ -25,6 +25,9 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
 
+      - name: Start the iPhone Simulator while Xcode builds
+        run: bash .github/simulator/capture.sh boot
+
       - name: Build Come_Talk for iOS Simulator
         run: |
           set -o pipefail

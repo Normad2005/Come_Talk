@@ -54,28 +54,43 @@ struct HomeView: View {
         ZStack {
             LinearGradient(
                 colors: isNight
-                    ? [Color(hex: 0x171932), Color(hex: 0x464780), Color(hex: 0x201E37)]
-                    : [Color(hex: 0xDFE9FF), Color(hex: 0xC0CAFA), Color(hex: 0xEAE7FA)],
+                    ? [Color(hex: 0x171932), Color(hex: 0x393865), Color(hex: 0x201E37)]
+                    : [Color(hex: 0xDFE9FF), Color(hex: 0xDCE1FB), Color(hex: 0xEAE7FA)],
                 startPoint: .top, endPoint: .bottom
             )
             .ignoresSafeArea()
             .overlay {
                 GeometryReader { proxy in
-                    Image(isNight ? "IslandSkyNight" : "IslandSkyDay")
-                        .resizable()
-                        .frame(width: proxy.size.width, height: proxy.size.height * 0.50)
-                        .mask(LinearGradient(
-                            colors: [.clear, .black, .black, .black, .clear],
-                            startPoint: .top, endPoint: .bottom
-                        ))
-                        .offset(y: proxy.size.height * 0.21)
+                    let height = proxy.size.height * 0.50
+                    let diameter = min(48, proxy.size.width * 0.12, height * 0.18)
+                    ZStack(alignment: .topLeading) {
+                        Image(isNight ? "IslandSkyNight" : "IslandSkyDay")
+                            .resizable()
+                            .frame(width: proxy.size.width, height: height)
+                            .mask(LinearGradient(
+                                colors: [.clear, .black, .black, .black, .clear],
+                                startPoint: .top, endPoint: .bottom
+                            ))
+
+                        // 天空隨版面伸展，日月則固定等寬高，避免在長螢幕上變形。
+                        Image(isNight ? "IslandCrescent" : "IslandSun")
+                            .resizable()
+                            .interpolation(.none)
+                            .scaledToFit()
+                            .frame(width: diameter, height: diameter)
+                            .shadow(color: Color(hex: 0xFFE59B).opacity(isNight ? 0.16 : 0.44),
+                                    radius: diameter * 0.24)
+                            .position(x: proxy.size.width * 0.20, y: height * 0.21)
+                    }
+                    .frame(width: proxy.size.width, height: height)
+                    .offset(y: proxy.size.height * 0.21)
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
 
             if isHatched && isActive {
-                WeatherOverlayView(weather: viewModel.weather, timeOfDay: viewModel.timeOfDay)
+                WeatherOverlayView(weather: viewModel.weather, timeOfDay: isNight ? .night : .day)
             }
 
             VStack(spacing: AppSpacing.m + 2) {

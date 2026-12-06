@@ -66,7 +66,7 @@ private struct PreviewTabs: View {
         .environment(appearance)
         .environment(island)
         .environment(decorations)
-        .preferredColorScheme(appearance.preferredColorScheme)
+        .preferredColorScheme(ProcessInfo.processInfo.environment["PREVIEW_SCREEN"] == "night" ? .dark : appearance.preferredColorScheme)
         .alert("離線介面預覽", isPresented: $showOffline) {
             Button("知道了", role: .cancel) {}
         } message: {

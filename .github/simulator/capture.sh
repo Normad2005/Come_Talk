@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+if [[ "${1:-}" == "boot" ]]; then
 udid=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
@@ -11,11 +12,16 @@ for runtime in sorted(devices, reverse=True):
         break
 else: sys.exit("No iPhone simulator is installed")
 ')
+  echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+  xcrun simctl boot "$udid"
+  exit 0
+fi
+udid="$SIMULATOR_UDID"
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$APP"
 bundle=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")
 mkdir -p captures
-for screen in home tasks chat; do
+for screen in home night tasks chat; do
   result=$(SIMCTL_CHILD_PREVIEW_SCREEN="$screen" xcrun simctl launch --terminate-running-process "$udid" "$bundle")
   echo "$screen $result"
   sleep 10

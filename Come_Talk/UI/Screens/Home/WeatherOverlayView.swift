@@ -34,9 +34,8 @@ struct WeatherOverlayView: View {
                     .allowsHitTesting(false)
 
             case .sunny:
-                if timeOfDay == .day {
-                    SunnyGlowView()
-                }
+                // 光暈跟著天空中的太陽，不再從螢幕右上角打光。
+                EmptyView()
             }
         }
         .ignoresSafeArea()
@@ -108,23 +107,6 @@ private struct CloudOverlayView: View {
         }
         .blur(radius: 8)
         .offset(offset)
-    }
-}
-
-// MARK: - 晴天光暈
-
-/// 晴天柔和陽光放射
-private struct SunnyGlowView: View {
-    var body: some View {
-        RadialGradient(
-            colors: [
-                Color.yellow.opacity(0.15),
-                Color.clear
-            ],
-            center: .topTrailing,
-            startRadius: 20,
-            endRadius: 280
-        )
     }
 }
 
