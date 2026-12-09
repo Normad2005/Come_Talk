@@ -278,31 +278,33 @@ struct HistoryView: View {
         return Button {
             selectedSession = item
         } label: {
-            HStack(alignment: .top, spacing: AppSpacing.m) {
-                Circle()
-                    .fill(item.mood?.tint ?? AppTheme.secondaryLabel.opacity(0.4))
-                    .frame(width: 10, height: 10)
-                    .padding(.top, 6)
+            HStack(spacing: AppSpacing.m) {
+                Group {
+                    if let mood = item.mood {
+                        Image(mood.ariaArtwork)
+                            .resizable()
+                            .scaledToFit()
+                    } else {
+                        Image(systemName: "text.bubble")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(IslandStyle.muted)
+                    }
+                }
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(HistoryViewModel.formattedSavedAt(item.savedAt))
-                            .font(AppFont.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.label)
-                        Spacer(minLength: 4)
-                        if let mood = item.mood {
-                            Text(mood.rawValue)
-                                .font(AppFont.footnote)
-                                .foregroundStyle(AppTheme.secondaryLabel)
-                        }
-                    }
                     Text(item.summaryPreview)
-                        .font(AppFont.subheadline)
-                        .foregroundStyle(AppTheme.secondaryLabel)
+                        .font(AppFont.subheadline.weight(.medium))
+                        .foregroundStyle(IslandStyle.ink)
                         .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    let date = HistoryViewModel.formattedSavedAt(item.savedAt)
+                    Text(item.mood.map { date + " · " + $0.rawValue } ?? date)
+                        .font(AppFont.footnote)
+                        .foregroundStyle(IslandStyle.muted)
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 if isDeleting {
                     ProgressView().controlSize(.small)
@@ -310,7 +312,7 @@ struct HistoryView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(AppTheme.secondaryLabel.opacity(0.6))
-                        .padding(.top, 4)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.horizontal, AppSpacing.l)
