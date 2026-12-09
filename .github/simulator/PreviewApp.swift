@@ -26,6 +26,7 @@ private struct PreviewTabs: View {
     @State private var tasks = TasksViewModel.previewTasks()
     @State private var tab: AppTab = {
         switch ProcessInfo.processInfo.environment["PREVIEW_SCREEN"] {
+        case "history", "history-night": return .history
         case "tasks": return .tasks
         case "chat": return .chat
         default: return .home
@@ -66,7 +67,7 @@ private struct PreviewTabs: View {
         .environment(appearance)
         .environment(island)
         .environment(decorations)
-        .preferredColorScheme(ProcessInfo.processInfo.environment["PREVIEW_SCREEN"] == "night" ? .dark : appearance.preferredColorScheme)
+        .preferredColorScheme(["night", "history-night"].contains(ProcessInfo.processInfo.environment["PREVIEW_SCREEN"] ?? "") ? .dark : appearance.preferredColorScheme)
         .alert("離線介面預覽", isPresented: $showOffline) {
             Button("知道了", role: .cancel) {}
         } message: {

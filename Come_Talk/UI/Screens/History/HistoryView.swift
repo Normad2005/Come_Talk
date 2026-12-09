@@ -145,7 +145,7 @@ struct HistoryView: View {
             }
             HStack(spacing: 0) {
                 ForEach(viewModel.weekMoods) { day in
-                    dayDot(day)
+                    dayPortrait(day)
                 }
             }
         }
@@ -154,29 +154,38 @@ struct HistoryView: View {
         .glassSurface(cornerRadius: AppRadius.card)
     }
 
-    private func dayDot(_ day: HistoryViewModel.DayMood) -> some View {
+    private func dayPortrait(_ day: HistoryViewModel.DayMood) -> some View {
         let isToday = Calendar.current.isDateInToday(day.date)
         let weekday = Calendar.current.component(.weekday, from: day.date)
-        let label = isToday ? "今" : ["日", "一", "二", "三", "四", "五", "六"][weekday - 1]
-        let tint = day.mood?.tint ?? AppTheme.tertiaryContainer
-        return VStack(spacing: 6) {
+        let label = isToday ? "今天" : ["日", "一", "二", "三", "四", "五", "六"][weekday - 1]
+        return VStack(spacing: 4) {
             Group {
-                if day.hasSession {
-                    Circle().fill(
-                        RadialGradient(colors: [.white, tint], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 16)
-                    )
+                if let mood = day.mood, day.hasSession {
+                    Image(mood.ariaArtwork)
+                        .resizable()
+                        .scaledToFit()
+                } else if day.hasSession {
+                    // 舊統整可能沒有心情，避免把它顯示成「待機」。
+                    Image(systemName: "text.bubble")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(IslandStyle.muted)
                 } else {
-                    Circle().strokeBorder(AppTheme.secondaryLabel.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                    Circle()
+                        .strokeBorder(IslandStyle.muted.opacity(0.38),
+                                      style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                        .frame(width: 21, height: 21)
                 }
             }
-            .frame(width: 26, height: 26)
+            .frame(maxWidth: 32)
+            .frame(height: 32)
+            .accessibilityHidden(true)
             Text(label)
                 .font(.caption.weight(isToday ? .bold : .regular))
-                .foregroundStyle(isToday ? AppTheme.accent : AppTheme.secondaryLabel)
+                .foregroundStyle(isToday ? IslandStyle.violet : IslandStyle.muted)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement()
-        .accessibilityLabel("\(isToday ? "今天" : "星期" + label)：\(day.mood?.rawValue ?? (day.hasSession ? "有統整" : "沒有統整"))")
+        .accessibilityLabel("\(isToday ? "今天" : "星期" + label)：\(day.mood?.rawValue ?? (day.hasSession ? "有統整，未記錄心情" : "沒有統整"))")
     }
 
     private var moodFilterBar: some View {

@@ -21,7 +21,7 @@ xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$APP"
 bundle=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")
 mkdir -p captures
-for screen in home night tasks chat; do
+for screen in home night tasks chat history history-night; do
   result=$(SIMCTL_CHILD_PREVIEW_SCREEN="$screen" xcrun simctl launch --terminate-running-process "$udid" "$bundle")
   echo "$screen $result"
   sleep 10
